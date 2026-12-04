@@ -21,28 +21,22 @@ jobs:
       - name: Set up Android SDK & NDK
         uses: android-actions/setup-android@v3
         with:
-          packages: platform-tools platforms;android-33 build-tools;33.0.2 ndk;21.4.7075529
+          packages: platform-tools platforms;android-33 build-tools;33.0.2 ndk;25.1.8937393
 
       - name: Install Haxe & Lime
         run: |
           sudo add-apt-repository ppa:haxe/releases -y
-          sudo apt-get update && sudo apt-get install -y haxe neko
+          sudo apt-get update && sudo apt-get install -y haxe neko g++
           mkdir -p ~/haxelib && haxelib setup ~/haxelib
           haxelib install hmm --quiet || true
           if [ -f "hmm.json" ] || [ -f "Hmmfile" ]; then
             yes | haxelib run hmm install
           elif ls setup/*.sh 1> /dev/null 2>&1; then
             for f in setup/*.sh; do sed -i 's/\r$//' "$f" && bash "$f"; done
-          else
-            haxelib install lime --quiet
-            haxelib install openfl --quiet
-            haxelib install flixel --quiet
-            haxelib install flixel-addons --quiet
-            haxelib install flixel-ui --quiet
-            haxelib install hxcpp --quiet
           fi
+          haxelib run lime rebuild linux -release
           haxelib run lime setup -y
-          haxelib run lime setup android -y --sdk=$ANDROID_HOME --ndk=$ANDROID_HOME/ndk/21.4.7075529 --java=$JAVA_HOME
+          haxelib run lime setup android -y --sdk=$ANDROID_HOME --ndk=$ANDROID_HOME/ndk/25.1.8937393 --java=$JAVA_HOME
 
       - name: Build Android APK
         run: haxelib run lime build android -final
