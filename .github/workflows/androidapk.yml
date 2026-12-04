@@ -1,0 +1,21 @@
+      - name: Install Haxe & Lime
+        run: |
+          sudo add-apt-repository ppa:haxe/releases -y
+          sudo apt-get update && sudo apt-get install -y haxe neko
+          mkdir -p ~/haxelib && haxelib setup ~/haxelib
+          haxelib install hmm --quiet || true
+          if [ -f "hmm.json" ] || [ -f "Hmmfile" ]; then
+            yes | haxelib run hmm install
+          elif [ -f "setup/unix.sh" ]; then
+            sed -i 's/\r$//' setup/unix.sh && bash setup/unix.sh
+          elif [ -f "setup/setup-unix.sh" ]; then
+            sed -i 's/\r$//' setup/setup-unix.sh && bash setup/setup-unix.sh
+          else
+            haxelib install lime --quiet
+            haxelib install openfl --quiet
+            haxelib install flixel --quiet
+            haxelib install flixel-addons --quiet
+            haxelib install flixel-ui --quiet
+          fi
+          haxelib run lime setup -y
+          haxelib run lime setup android -y --sdk=$ANDROID_HOME --ndk=$ANDROID_HOME/ndk/21.4.7075529 --java=$JAVA_HOME
