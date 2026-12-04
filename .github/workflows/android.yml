@@ -29,7 +29,18 @@ jobs:
           sudo apt-get update && sudo apt-get install -y haxe neko
           mkdir -p ~/haxelib && haxelib setup ~/haxelib
           haxelib install hmm --quiet || true
-          if [ -f "Hmmfile" ]; then haxelib run hmm install; fi
+          if [ -f "hmm.json" ] || [ -f "Hmmfile" ]; then
+            yes | haxelib run hmm install
+          elif ls setup/*.sh 1> /dev/null 2>&1; then
+            for f in setup/*.sh; do sed -i 's/\r$//' "$f" && bash "$f"; done
+          else
+            haxelib install lime --quiet
+            haxelib install openfl --quiet
+            haxelib install flixel --quiet
+            haxelib install flixel-addons --quiet
+            haxelib install flixel-ui --quiet
+            haxelib install hxcpp --quiet
+          fi
           haxelib run lime setup -y
           haxelib run lime setup android -y --sdk=$ANDROID_HOME --ndk=$ANDROID_HOME/ndk/21.4.7075529 --java=$JAVA_HOME
 
@@ -41,4 +52,3 @@ jobs:
         with:
           name: Threadripper-Android-APK
           path: export/release/android/bin/app/build/outputs/apk/
-          
