@@ -26,7 +26,7 @@ jobs:
       - name: Install Haxe & Lime
         run: |
           sudo add-apt-repository ppa:haxe/releases -y
-          sudo apt-get update && sudo apt-get install -y haxe neko g++ libwayland-dev wayland-protocols libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libgl1-mesa-dev libasound2-dev
+          sudo apt-get update && sudo apt-get install -y haxe neko g++
           mkdir -p ~/haxelib && haxelib setup ~/haxelib
           haxelib install hmm --quiet || true
           if [ -f "hmm.json" ] || [ -f "Hmmfile" ]; then
@@ -36,7 +36,11 @@ jobs:
           fi
           HXCPP_DIR=$(haxelib libpath hxcpp)
           (cd "$HXCPP_DIR/tools/hxcpp" && haxe compile.hxml)
-          haxelib run lime rebuild linux -release
+          LIME_GIT_DIR=$(haxelib libpath lime)
+          haxelib install lime 8.2.2 --quiet
+          LIME_REL_DIR=$(haxelib libpath lime)
+          cp -r "$LIME_REL_DIR/ndll" "$LIME_GIT_DIR/"
+          haxelib set lime git
           haxelib run lime setup -y
           haxelib run lime setup android -y --sdk=$ANDROID_HOME --ndk=$ANDROID_HOME/ndk/25.1.8937393 --java=$JAVA_HOME
 
