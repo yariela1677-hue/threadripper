@@ -26,6 +26,54 @@ jobs:
       - name: Install Haxe & Lime
         run: |
           sudo add-apt-repository ppa:haxe/releases -y
+          sudo apt-get update && sudo apt-get install -y haxe neko g++ libwayland-dev wayland-protocols libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libgl1-mesa-dev libasound2-dev
+          mkdir -p ~/haxelib && haxelib setup ~/haxelib
+          haxelib install hmm --quiet || true
+          if [ -f "hmm.json" ] || [ -f "Hmmfile" ]; then
+            yes | haxelib run hmm install
+          elif ls setup/*.sh 1> /dev/null 2>&1; then
+            for f in setup/*.sh; do sed -i 's/\r$//' "$f" && bash "$f"; done
+          fi
+          haxelib run lime rebuild linux -release
+          haxelib run lime setup -y
+          haxelib run lime setup android -y --sdk=$ANDROID_HOME --ndk=$ANDROID_HOME/ndk/25.1.8937393 --java=$JAVA_HOME
+
+      - name: Build Android APK
+        run: haxelib run lime build android -final
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Threadripper-Android-APK
+          path: export/release/android/bin/app/build/outputs/apk/
+          name: Build Android APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Set up Android SDK & NDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools platforms;android-33 build-tools;33.0.2 ndk;25.1.8937393
+
+      - name: Install Haxe & Lime
+        run: |
+          sudo add-apt-repository ppa:haxe/releases -y
           sudo apt-get update && sudo apt-get install -y haxe neko g++
           mkdir -p ~/haxelib && haxelib setup ~/haxelib
           haxelib install hmm --quiet || true
