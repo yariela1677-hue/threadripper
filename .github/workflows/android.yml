@@ -34,6 +34,8 @@ jobs:
           elif ls setup/*.sh 1> /dev/null 2>&1; then
             for f in setup/*.sh; do sed -i 's/\r$//' "$f" && bash "$f"; done
           fi
+          HXCPP_DIR=$(haxelib libpath hxcpp)
+          (cd "$HXCPP_DIR/tools/hxcpp" && haxe compile.hxml)
           haxelib run lime rebuild linux -release
           haxelib run lime setup -y
           haxelib run lime setup android -y --sdk=$ANDROID_HOME --ndk=$ANDROID_HOME/ndk/25.1.8937393 --java=$JAVA_HOME
